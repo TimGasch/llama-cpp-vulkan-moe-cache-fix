@@ -1,0 +1,18 @@
+[
+ {
+  "name": "english",
+  "prompt": "The history of the printing press begins"
+ },
+ {
+  "name": "german",
+  "prompt": "Erkläre in einfachen Worten, warum der Himmel tagsüber blau und abends rot erscheint."
+ },
+ {
+  "name": "code",
+  "prompt": "// C++: a thread safe bounded queue with close()\n#include <mutex>\n#include <condition_variable>\n#include <deque>\n\ntemplate <typename T>\nclass bounded_queue {\n"
+ },
+ {
+  "name": "math",
+  "prompt": "Question: A train travels 180 km in 2 hours and 15 minutes. What is its average speed in km/h? Explain step by step.\nAnswer:"
+ }
+]

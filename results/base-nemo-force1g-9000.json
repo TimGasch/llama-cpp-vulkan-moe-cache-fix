@@ -1,0 +1,51 @@
+{
+ "tag": "base-nemo-force1g-9000",
+ "exe": "<workdir>\\wt-base\\build\\bin\\llama-server.exe",
+ "args": [
+  "-m",
+  "<models>\\NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf",
+  "-cmoe",
+  "--moe-cache-mib",
+  "9000",
+  "--moe-cache-host-mib",
+  "0",
+  "-c",
+  "8192",
+  "-np",
+  "1",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "--cache-ram",
+  "0"
+ ],
+ "env": [
+  "LLAMA_MOE_CACHE_DIRECT_IO=1",
+  "GGML_VK_FORCE_MAX_BUFFER_SIZE=1073741824",
+  "GGML_VK_FORCE_MAX_ALLOCATION_SIZE=1073741824"
+ ],
+ "reps": 2,
+ "requests": [],
+ "exit": 1,
+ "wall_s": 7.3,
+ "peak_MiB": {
+  "vram": 2947,
+  "shared": 0,
+  "working_set": 3113,
+  "commit": 3919
+ },
+ "log_lines": [
+  "$ <workdir>\\wt-base\\build\\bin\\llama-server.exe -m <models>\\NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf -cmoe --moe-cache-mib 9000 --moe-cache-host-mib 0 -c 8192 -np 1 -b 2048 -ub 512 --cache-ram 0",
+  "0.00.123.173 I common_params_fit_impl: getting device memory data for initial parameters:",
+  "0.00.736.825 I common_params_fit_impl: projected to use 13083 MiB of device memory vs. 15371 MiB of free device memory",
+  "0.00.736.829 I common_params_fit_impl: will leave 2287 >= 1024 MiB of free device memory, no changes needed",
+  "ggml_vulkan: Device memory allocation of size 1849098240 failed.",
+  "0.02.264.900 E ggml_backend_buft_alloc_buffer_n_default: failed to allocate Vulkan0 buffer of size 1849098240",
+  "0.02.275.736 E llama_init_from_model: failed to initialize the context: failed to allocate buffer for MoE cache",
+  "0.02.275.740 E cmn  common_init_: failed to create context with model '<models>\\NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf'",
+  "0.02.275.741 E cmn  common_init_: failed to create context with model '<models>\\NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf'",
+  "0.02.275.742 E srv    load_model: failed to create_context with model '<models>\\NemoChonk-Nano-95B-A7B-Preview-UD-IQ2_XXS.gguf'",
+  "0.02.277.973 E srv  server_run_i: exiting due to model loading error"
+ ]
+}

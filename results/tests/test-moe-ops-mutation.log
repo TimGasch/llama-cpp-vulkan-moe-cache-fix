@@ -1,0 +1,16 @@
+ggml_vulkan: Found 1 Vulkan devices:
+ggml_vulkan: 0 = AMD Radeon RX 7800 XT (AMD proprietary driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 0 | fp4: 0 | warp size: 64 | shared memory: 65536 | int dot: 1 | matrix cores: KHR_coopmat_m1
+ggml_vulkan: codegen: on (shaderc)
+split plan: OK
+Vulkan0 (AMD Radeon RX 7800 XT)
+  split, limit=0: OK
+  split, limit=8388608: FAIL
+    bank of 16711680 bytes is above the limit
+  split, limit=4194304: FAIL
+    bank of 16711680 bytes is above the limit
+  split, limit=2097152: FAIL
+    bank of 16711680 bytes is above the limit
+  24 of 28 not supported
+CPU (AMD Ryzen 5 7500F 6-Core Processor             )
+  24 of 24 not supported
+2 passed, 3 failed

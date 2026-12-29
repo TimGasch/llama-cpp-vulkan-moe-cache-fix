@@ -1,0 +1,619 @@
+0.00.078.000 D ggml_vulkan: Found 1 Vulkan devices:
+0.00.078.881 D ggml_vulkan: 0 = AMD Radeon RX 7800 XT (AMD proprietary driver) | uma: 0 | rebar: 1 | fp16: 1 | bf16: 1 | fp8: 0 | fp4: 0 | warp size: 64 | shared memory: 65536 | int dot: 1 | matrix cores: KHR_coopmat_m1
+0.00.078.997 D ggml_vulkan: codegen: on (shaderc)
+0.00.083.062 I main: using seed 2000331360, stdev 0.100000
+|     Model arch.|                                               Device|Config|   NMSE vs. CPU|Roundtrip|    Mixed batch|
+|----------------|-----------------------------------------------------|------|---------------|---------|---------------|
+|            clip|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            clip|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            clip|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           llama|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.34e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.22e-07)|
+|           llama|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.14e-12)|
+|           llama|                                                 Meta| Dense|  [1;32mOK[0m (2.34e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.22e-07)|
+|           llama|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.10e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.23e-07)|
+|           llama|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.06e-13)|
+|           llama|                                                 Meta|   MoE|  [1;32mOK[0m (2.10e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.23e-07)|
+|          llama4|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (3.31e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.92e-07)|
+|          llama4|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (7.22e-12)|
+|          llama4|                                                 Meta|   MoE|  [1;32mOK[0m (3.31e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.92e-07)|
+|            deci|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.34e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.22e-07)|
+|            deci|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.14e-12)|
+|            deci|                                                 Meta| Dense|  [1;32mOK[0m (2.34e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.22e-07)|
+|          falcon|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.95e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.08e-07)|
+|          falcon|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (8.43e-13)|
+|          falcon|                                                 Meta| Dense|  [1;32mOK[0m (1.95e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.08e-07)|
+|        baichuan|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.88e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.79e-07)|
+|        baichuan|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (2.90e-13)|
+|        baichuan|                                                 Meta| Dense|  [1;32mOK[0m (2.88e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.79e-07)|
+|            grok|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (8.52e-08)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|            grok|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|            grok|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            gpt2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.72e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.10e-07)|
+|            gpt2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.15e-11)|
+|            gpt2|                                                 Meta| Dense|  [1;32mOK[0m (1.72e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.10e-07)|
+|            gptj|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            gptj|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            gptj|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|         gptneox|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.85e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.32e-07)|
+|         gptneox|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.35e-14)|
+|         gptneox|                                                 Meta| Dense|  [1;32mOK[0m (1.85e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.32e-07)|
+|             mpt|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.01e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.16e-07)|
+|             mpt|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.50e-11)|
+|             mpt|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       starcoder|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.04e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.30e-07)|
+|       starcoder|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (7.27e-11)|
+|       starcoder|                                                 Meta| Dense|  [1;32mOK[0m (2.04e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.30e-07)|
+|          refact|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.92e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.33e-07)|
+|          refact|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.16e-13)|
+|          refact|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          refact|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.73e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.24e-07)|
+|          refact|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.09e-12)|
+|          refact|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            bert|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            bert|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            bert|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     modern-bert|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     modern-bert|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     modern-bert|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      nomic-bert|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      nomic-bert|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      nomic-bert|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|  nomic-bert-moe|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|  nomic-bert-moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|  nomic-bert-moe|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        neo-bert|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        neo-bert|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        neo-bert|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|    jina-bert-v2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|    jina-bert-v2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|    jina-bert-v2|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|    jina-bert-v3|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|    jina-bert-v3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|    jina-bert-v3|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        eurobert|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        eurobert|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        eurobert|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           bloom|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.90e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.12e-07)|
+|           bloom|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.87e-11)|
+|           bloom|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        stablelm|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.71e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.50e-07)|
+|        stablelm|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.49e-13)|
+|        stablelm|                                                 Meta| Dense|  [1;32mOK[0m (1.71e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.50e-07)|
+|            qwen|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.04e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.43e-07)|
+|            qwen|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.72e-13)|
+|            qwen|                                                 Meta| Dense|  [1;32mOK[0m (2.04e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.43e-07)|
+|           qwen2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.87e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.86e-07)|
+|           qwen2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.78e-13)|
+|           qwen2|                                                 Meta| Dense|  [1;32mOK[0m (1.87e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.86e-07)|
+|        qwen2moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.44e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.54e-07)|
+|        qwen2moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.65e-12)|
+|        qwen2moe|                                                 Meta|   MoE|  [1;32mOK[0m (2.44e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.54e-07)|
+|         qwen2vl|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.82e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.79e-07)|
+|         qwen2vl|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.69e-13)|
+|         qwen2vl|                                                 Meta| Dense|  [1;32mOK[0m (2.82e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.79e-07)|
+|    sensenova_u1|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.81e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (7.47e-07)|
+|    sensenova_u1|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|     [1;33mSKIP[0m|  [1;32mOK[0m (4.03e-07)|
+|    sensenova_u1|                                                 Meta| Dense|  [1;32mOK[0m (2.81e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (7.47e-07)|
+|           qwen3|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.77e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.95e-07)|
+|           qwen3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (9.83e-14)|
+|           qwen3|                                                 Meta| Dense|  [1;32mOK[0m (2.77e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.95e-07)|
+|            aion|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.43e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.05e-07)|
+|            aion|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.98e-12)|
+|            aion|                                                 Meta| Dense|  [1;32mOK[0m (2.43e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.05e-07)|
+|        qwen3moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.50e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.70e-07)|
+|        qwen3moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.22e-12)|
+|        qwen3moe|                                                 Meta|   MoE|  [1;32mOK[0m (2.50e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.70e-07)|
+|           flint|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.75e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.39e-07)|
+|           flint|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.50e-12)|
+|           flint|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       qwen3next|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.47e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.35e-07)|
+|       qwen3next|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.47e-14)|
+|       qwen3next|                                                 Meta|   MoE|  [1;32mOK[0m (1.47e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.35e-07)|
+|         qwen3vl|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.91e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.75e-07)|
+|         qwen3vl|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.65e-13)|
+|         qwen3vl|                                                 Meta| Dense|  [1;32mOK[0m (2.91e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.75e-07)|
+|      qwen3vlmoe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.50e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.70e-07)|
+|      qwen3vlmoe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.22e-12)|
+|      qwen3vlmoe|                                                 Meta|   MoE|  [1;32mOK[0m (2.50e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.70e-07)|
+|          qwen35|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.44e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.25e-07)|
+|          qwen35|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.54e-14)|
+|          qwen35|                                                 Meta| Dense|  [1;32mOK[0m (1.44e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.25e-07)|
+|       qwen35moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.47e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.24e-07)|
+|       qwen35moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.50e-14)|
+|       qwen35moe|                                                 Meta|   MoE|  [1;32mOK[0m (1.47e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.24e-07)|
+|            clef|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            clef|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            clef|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       clef-omni|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       clef-omni|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       clef-omni|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           clef2|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           clef2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           clef2|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|  vllm-decision2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|  vllm-decision2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|  vllm-decision2|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      clover_moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.44e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.21e-07)|
+|      clover_moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.43e-14)|
+|      clover_moe|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        qwen4exp|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.35e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|        qwen4exp|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|        qwen4exp|                                                 Meta|   MoE|  [1;32mOK[0m (2.35e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (0.00e+00)|
+|            phi2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.18e-07)|       [1;32mOK[0m|  [1;32mOK[0m (7.86e-08)|
+|            phi2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.52e-12)|
+|            phi2|                                                 Meta| Dense|  [1;32mOK[0m (1.18e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (7.86e-08)|
+|            phi3|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.48e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.73e-07)|
+|            phi3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.23e-13)|
+|            phi3|                                                 Meta| Dense|  [1;32mOK[0m (2.48e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.73e-07)|
+|          phimoe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.28e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.10e-07)|
+|          phimoe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.93e-14)|
+|          phimoe|                                                 Meta|   MoE|  [1;32mOK[0m (1.28e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.10e-07)|
+|           plamo|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.50e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.84e-07)|
+|           plamo|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (7.04e-14)|
+|           plamo|                                                 Meta| Dense|  [1;32mOK[0m (2.50e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.84e-07)|
+|          plamo2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (5.14e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.48e-07)|
+|          plamo2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (2.06e-14)|
+|          plamo2|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          plamo3|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (4.70e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.75e-07)|
+|          plamo3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (7.69e-12)|
+|          plamo3|                                                 Meta| Dense|  [1;32mOK[0m (4.70e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.75e-07)|
+|       codeshell|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.71e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.23e-07)|
+|       codeshell|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.39e-11)|
+|       codeshell|                                                 Meta| Dense|  [1;32mOK[0m (1.71e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.23e-07)|
+|           orion|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.77e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.53e-07)|
+|           orion|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (2.89e-14)|
+|           orion|                                                 Meta| Dense|  [1;32mOK[0m (1.77e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.53e-07)|
+|       internlm2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.84e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.79e-07)|
+|       internlm2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.78e-12)|
+|       internlm2|                                                 Meta| Dense|  [1;32mOK[0m (2.84e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.79e-07)|
+|         minicpm|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.29e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.14e-07)|
+|         minicpm|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (9.93e-14)|
+|         minicpm|                                                 Meta| Dense|  [1;32mOK[0m (1.29e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.14e-07)|
+|         minicpm|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.25e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.15e-07)|
+|         minicpm|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (2.34e-12)|
+|         minicpm|                                                 Meta|   MoE|  [1;32mOK[0m (1.25e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.15e-07)|
+|        minicpm3|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (8.72e-08)|       [1;32mOK[0m|  [1;32mOK[0m (1.92e-08)|
+|        minicpm3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (8.77e-14)|
+|        minicpm3|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           gemma|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (9.30e-08)|       [1;32mOK[0m|  [1;32mOK[0m (2.28e-08)|
+|           gemma|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.21e-13)|
+|           gemma|                                                 Meta| Dense|  [1;32mOK[0m (9.30e-08)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.28e-08)|
+|          gemma2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (9.26e-08)|       [1;32mOK[0m|  [1;32mOK[0m (1.60e-08)|
+|          gemma2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.22e-13)|
+|          gemma2|                                                 Meta| Dense|  [1;32mOK[0m (9.26e-08)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.60e-08)|
+|          gemma3|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (8.91e-08)|       [1;32mOK[0m|  [1;32mOK[0m (1.46e-07)|
+|          gemma3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.33e-11)|
+|          gemma3|                                                 Meta| Dense|  [1;32mOK[0m (8.91e-08)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.46e-07)|
+|         gemma3n|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (8.79e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.15e-06)|
+|         gemma3n|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.83e-08)|
+|         gemma3n|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          gemma4|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.37e-06)|       [1;32mOK[0m|  [1;32mOK[0m (8.07e-07)|
+|          gemma4|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (7.18e-08)|
+|          gemma4|                                                 Meta| Dense|  [1;32mOK[0m (2.37e-06)|     [1;33mSKIP[0m|  [1;32mOK[0m (8.07e-07)|
+|          gemma4|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.21e-06)|       [1;32mOK[0m|  [1;32mOK[0m (8.05e-07)|
+|          gemma4|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.80e-08)|
+|          gemma4|                                                 Meta|   MoE|  [1;32mOK[0m (1.21e-06)|     [1;33mSKIP[0m|  [1;32mOK[0m (8.05e-07)|
+| gemma-embedding|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+| gemma-embedding|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+| gemma-embedding|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|gemma-embedding2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|gemma-embedding2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|gemma-embedding2|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      starcoder2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.71e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.23e-07)|
+|      starcoder2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.39e-11)|
+|      starcoder2|                                                 Meta| Dense|  [1;32mOK[0m (1.71e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.23e-07)|
+|           mamba|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.40e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|           mamba|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|           mamba|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          mamba2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.15e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|          mamba2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|          mamba2|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           maple|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.57e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.29e-07)|
+|           maple|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.70e-13)|
+|           maple|                                                 Meta|   MoE|  [1;32mOK[0m (2.57e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.29e-07)|
+|           jamba|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.84e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.79e-07)|
+|           jamba|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (2.38e-14)|
+|           jamba|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       falcon-h1|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.21e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.93e-07)|
+|       falcon-h1|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.02e-13)|
+|       falcon-h1|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          xverse|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.84e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.79e-07)|
+|          xverse|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.78e-12)|
+|          xverse|                                                 Meta| Dense|  [1;32mOK[0m (2.84e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.79e-07)|
+|       command-r|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.71e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.70e-07)|
+|       command-r|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.20e-13)|
+|       command-r|                                                 Meta| Dense|  [1;32mOK[0m (2.71e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.70e-07)|
+|         cohere2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.70e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.66e-07)|
+|         cohere2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.12e-12)|
+|         cohere2|                                                 Meta| Dense|  [1;32mOK[0m (2.70e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.66e-07)|
+|      cohere2moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.50e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.42e-07)|
+|      cohere2moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.19e-13)|
+|      cohere2moe|                                                 Meta|   MoE|  [1;32mOK[0m (2.50e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.42e-07)|
+|            dbrx|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.67e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.97e-07)|
+|            dbrx|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (8.61e-13)|
+|            dbrx|                                                 Meta|   MoE|  [1;32mOK[0m (2.67e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.97e-07)|
+|            olmo|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.61e-06)|       [1;32mOK[0m|  [1;32mOK[0m (1.02e-06)|
+|            olmo|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.94e-12)|
+|            olmo|                                                 Meta| Dense|  [1;32mOK[0m (1.61e-06)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.02e-06)|
+|           olmo2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (4.19e-07)|       [1;32mOK[0m|  [1;32mOK[0m (3.31e-07)|
+|           olmo2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.25e-12)|
+|           olmo2|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           olmoe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.44e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.91e-07)|
+|           olmoe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.22e-13)|
+|           olmoe|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|    muse-glimmer|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (9.35e-08)|       [1;32mOK[0m|  [1;32mOK[0m (2.14e-08)|
+|    muse-glimmer|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (8.39e-15)|
+|    muse-glimmer|                                                 Meta| Dense|  [1;32mOK[0m (9.35e-08)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.14e-08)|
+|      muse-spark|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (4.77e-07)|       [1;32mOK[0m|  [1;32mOK[0m (3.45e-07)|
+|      muse-spark|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.79e-13)|
+|      muse-spark|                                                 Meta|   MoE|  [1;32mOK[0m (4.77e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (3.45e-07)|
+|         openelm|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.20e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.13e-07)|
+|         openelm|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.17e-12)|
+|         openelm|                                                 Meta| Dense|  [1;32mOK[0m (2.20e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.13e-07)|
+|          arctic|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.54e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.82e-07)|
+|          arctic|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.79e-12)|
+|          arctic|                                                 Meta|   MoE|  [1;32mOK[0m (2.54e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.82e-07)|
+|        deepseek|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.54e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.70e-07)|
+|        deepseek|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.67e-12)|
+|        deepseek|                                                 Meta|   MoE|  [1;32mOK[0m (2.54e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.70e-07)|
+|       deepseek2|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.67e-06)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|       deepseek2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.56e-11)|
+|       deepseek2|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       deepseek2|                                         Host experts|   MoE|  [1;32mOK[0m (1.67e-06)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|       deepseek2|                                            MoE cache|   MoE|  [1;32mOK[0m (4.31e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|       deepseek2|                               MoE cache, no eviction|   MoE|  [1;32mOK[0m (4.31e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|       deepseek2|                                  MoE cache, non-host|   MoE|  [1;32mOK[0m (4.31e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|       deepseek2|                                 MoE cache, CPU share|   MoE|  [1;32mOK[0m (4.29e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|       deepseek2|                                 MoE cache, host tier|   MoE|  [1;32mOK[0m (4.31e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|   deepseek2-ocr|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   deepseek2-ocr|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   deepseek2-ocr|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      deepseek32|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (6.44e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|      deepseek32|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.09e-12)|
+|      deepseek32|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       deepseek4|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (7.01e-07)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|       deepseek4|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|       deepseek4|                                                 Meta|   MoE|  [1;32mOK[0m (7.01e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      deepseek41|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (7.85e-07)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|      deepseek41|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|      deepseek41|                                                 Meta|   MoE|  [1;32mOK[0m (7.85e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|         xing4_0|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (6.37e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|         xing4_0|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (8.86e-12)|
+|         xing4_0|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|         chatglm|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.57e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.77e-07)|
+|         chatglm|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.76e-12)|
+|         chatglm|                                                 Meta| Dense|  [1;32mOK[0m (2.57e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.77e-07)|
+|            glm4|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (3.16e-07)|       [1;32mOK[0m|  [1;32mOK[0m (3.19e-07)|
+|            glm4|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.99e-13)|
+|            glm4|                                                 Meta| Dense|  [1;32mOK[0m (3.16e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (3.19e-07)|
+|         glm4moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.65e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.96e-07)|
+|         glm4moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.21e-13)|
+|         glm4moe|                                                 Meta|   MoE|  [1;32mOK[0m (2.65e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.96e-07)|
+|         glm-dsa|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (6.44e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|         glm-dsa|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.09e-12)|
+|         glm-dsa|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        glm-loop|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.11e-06)|     [1;33mSKIP[0m|  [1;32mOK[0m (0.00e+00)|
+|        glm-loop|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|     [1;33mSKIP[0m|  [1;32mOK[0m (4.61e-11)|
+|        glm-loop|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          bitnet|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (7.30e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (5.24e-07)|
+|          bitnet|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.74e-13)|
+|          bitnet|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|              t5|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.34e-06)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|              t5|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|              t5|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       t5encoder|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       t5encoder|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       t5encoder|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   cohere_asr_v2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.81e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   cohere_asr_v2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   cohere_asr_v2|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            jais|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.77e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.09e-07)|
+|            jais|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.33e-13)|
+|            jais|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           jais2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.54e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.35e-07)|
+|           jais2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.58e-13)|
+|           jais2|                                                 Meta| Dense|  [1;32mOK[0m (1.54e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.35e-07)|
+|        nemotron|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.54e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.35e-07)|
+|        nemotron|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.58e-13)|
+|        nemotron|                                                 Meta| Dense|  [1;32mOK[0m (1.54e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.35e-07)|
+|      nemotron_h|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.41e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.29e-07)|
+|      nemotron_h|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (2.35e-14)|
+|      nemotron_h|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|  nemotron_h_moe|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.41e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.29e-07)|
+|  nemotron_h_moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (2.35e-14)|
+|  nemotron_h_moe|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|         metis16|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.72e-07)|       [1;32mOK[0m|  [1;32mOK[0m (6.84e-08)|
+|         metis16|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.59e-14)|
+|         metis16|                                                 Meta|   MoE|  [1;32mOK[0m (1.72e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (6.84e-08)|
+|          exaone|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.81e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.74e-07)|
+|          exaone|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.01e-12)|
+|          exaone|                                                 Meta| Dense|  [1;32mOK[0m (2.81e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.74e-07)|
+|         exaone4|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (4.24e-07)|       [1;32mOK[0m|  [1;32mOK[0m (3.49e-07)|
+|         exaone4|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.63e-12)|
+|         exaone4|                                                 Meta| Dense|  [1;32mOK[0m (4.24e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (3.49e-07)|
+|      exaone-moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.70e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.64e-07)|
+|      exaone-moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (8.73e-13)|
+|      exaone-moe|                                                 Meta|   MoE|  [1;32mOK[0m (2.70e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.64e-07)|
+|           rwkv6|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           rwkv6|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           rwkv6|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      rwkv6qwen2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      rwkv6qwen2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      rwkv6qwen2|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           rwkv7|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           rwkv7|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           rwkv7|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          arwkv7|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          arwkv7|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          arwkv7|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|         granite|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.55e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.41e-07)|
+|         granite|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.24e-13)|
+|         granite|                                                 Meta| Dense|  [1;32mOK[0m (2.55e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.41e-07)|
+|         granite|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.29e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.37e-07)|
+|         granite|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.40e-13)|
+|         granite|                                                 Meta|   MoE|  [1;32mOK[0m (2.29e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.37e-07)|
+|      granitemoe|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.55e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.41e-07)|
+|      granitemoe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.24e-13)|
+|      granitemoe|                                                 Meta| Dense|  [1;32mOK[0m (2.55e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.41e-07)|
+|      granitemoe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.29e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.37e-07)|
+|      granitemoe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.40e-13)|
+|      granitemoe|                                                 Meta|   MoE|  [1;32mOK[0m (2.29e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.37e-07)|
+|   granitehybrid|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.78e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.67e-07)|
+|   granitehybrid|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (2.95e-14)|
+|   granitehybrid|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   graniteswitch|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   graniteswitch|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   graniteswitch|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     granite_swa|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.58e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.10e-07)|
+|     granite_swa|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.78e-12)|
+|     granite_swa|                                                 Meta| Dense|  [1;32mOK[0m (2.58e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.10e-07)|
+|       chameleon|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       chameleon|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       chameleon|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|wavtokenizer-dec|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|wavtokenizer-dec|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|wavtokenizer-dec|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|             plm|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|             plm|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|             plm|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      bailingmoe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.46e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.62e-07)|
+|      bailingmoe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (7.83e-13)|
+|      bailingmoe|                                                 Meta|   MoE|  [1;32mOK[0m (2.46e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.62e-07)|
+|     bailingmoe2|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.41e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.17e-07)|
+|     bailingmoe2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.23e-12)|
+|     bailingmoe2|                                                 Meta|   MoE|  [1;32mOK[0m (2.41e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.17e-07)|
+|     bailingmoe3|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.30e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|     bailingmoe3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (7.97e-15)|
+|     bailingmoe3|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           dots1|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.63e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.68e-07)|
+|           dots1|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.67e-13)|
+|           dots1|                                                 Meta|   MoE|  [1;32mOK[0m (2.63e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.68e-07)|
+|       dots3note|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.15e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|       dots3note|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.37e-13)|
+|       dots3note|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           arcee|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.51e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.70e-07)|
+|           arcee|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (8.00e-13)|
+|           arcee|                                                 Meta| Dense|  [1;32mOK[0m (2.51e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.70e-07)|
+|           afmoe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (9.15e-08)|       [1;32mOK[0m|  [1;32mOK[0m (1.41e-08)|
+|           afmoe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.79e-15)|
+|           afmoe|                                                 Meta|   MoE|  [1;32mOK[0m (9.15e-08)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.41e-08)|
+|    minicpm5_moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.95e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.83e-07)|
+|    minicpm5_moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.79e-12)|
+|    minicpm5_moe|                                                 Meta|   MoE|  [1;32mOK[0m (1.95e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.83e-07)|
+|          laguna|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.51e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.55e-07)|
+|          laguna|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.99e-14)|
+|          laguna|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        ernie4_5|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.84e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.79e-07)|
+|        ernie4_5|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.78e-12)|
+|        ernie4_5|                                                 Meta|   MoE|  [1;32mOK[0m (2.84e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.79e-07)|
+|    ernie4_5-moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.62e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.70e-07)|
+|    ernie4_5-moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.58e-12)|
+|    ernie4_5-moe|                                                 Meta|   MoE|  [1;32mOK[0m (2.62e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.70e-07)|
+|     hunyuan-moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.48e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.69e-07)|
+|     hunyuan-moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.03e-12)|
+|     hunyuan-moe|                                                 Meta|   MoE|  [1;32mOK[0m (2.48e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.69e-07)|
+|   hunyuan-dense|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.89e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.95e-07)|
+|   hunyuan-dense|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.69e-13)|
+|   hunyuan-dense|                                                 Meta| Dense|  [1;32mOK[0m (2.89e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.95e-07)|
+|      hunyuan_vl|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.89e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.95e-07)|
+|      hunyuan_vl|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.69e-13)|
+|      hunyuan_vl|                                                 Meta| Dense|  [1;32mOK[0m (2.89e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.95e-07)|
+|           hy_v3|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.53e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.67e-07)|
+|           hy_v3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (8.91e-13)|
+|           hy_v3|                                                 Meta|   MoE|  [1;32mOK[0m (2.53e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.67e-07)|
+|           hy_v4|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.09e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|           hy_v4|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.45e-13)|
+|           hy_v4|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     hy_v4_flash|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (8.54e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|     hy_v4_flash|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.35e-11)|
+|     hy_v4_flash|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|         smollm3|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.84e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.79e-07)|
+|         smollm3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.78e-12)|
+|         smollm3|                                                 Meta| Dense|  [1;32mOK[0m (2.84e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.79e-07)|
+|         gpt-oss|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.56e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.52e-07)|
+|         gpt-oss|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.89e-14)|
+|         gpt-oss|                                                 Meta|   MoE|  [1;32mOK[0m (2.56e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.52e-07)|
+|            lfm2|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (1.64e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.43e-07)|
+|            lfm2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.61e-14)|
+|            lfm2|                                                 Meta| Dense|  [1;32mOK[0m (1.64e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.43e-07)|
+|         lfm2moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.58e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.63e-07)|
+|         lfm2moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.71e-14)|
+|         lfm2moe|                                                 Meta|   MoE|  [1;32mOK[0m (1.58e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.63e-07)|
+|            lfm3|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (4.80e-07)|       [1;32mOK[0m|  [1;32mOK[0m (3.57e-07)|
+|            lfm3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.31e-12)|
+|            lfm3|                                                 Meta| Dense|  [1;32mOK[0m (4.80e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (3.57e-07)|
+|           quark|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (4.05e-07)|       [1;32mOK[0m|  [1;32mOK[0m (4.12e-07)|
+|           quark|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.66e-12)|
+|           quark|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           zaya1|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (9.19e-08)|       [1;32mOK[0m|  [1;32mOK[0m (1.69e-09)|
+|           zaya1|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.05e-15)|
+|           zaya1|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           dream|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.93e-07)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|           dream|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|           dream|                                                 Meta| Dense|  [1;32mOK[0m (2.93e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|    smallthinker|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.41e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.75e-07)|
+|    smallthinker|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (2.61e-12)|
+|    smallthinker|                                                 Meta|   MoE|  [1;32mOK[0m (2.41e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.75e-07)|
+|           llada|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.92e-07)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|           llada|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|           llada|                                                 Meta| Dense|  [1;32mOK[0m (2.92e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       llada-moe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.73e-07)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|       llada-moe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|       llada-moe|                                                 Meta|   MoE|  [1;32mOK[0m (2.73e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        seed_oss|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.73e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.81e-07)|
+|        seed_oss|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.40e-14)|
+|        seed_oss|                                                 Meta| Dense|  [1;32mOK[0m (2.73e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.81e-07)|
+|        grovemoe|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.59e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.61e-07)|
+|        grovemoe|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.37e-13)|
+|        grovemoe|                                                 Meta|   MoE|  [1;32mOK[0m (2.59e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.61e-07)|
+|         apertus|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (3.58e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.88e-07)|
+|         apertus|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.30e-13)|
+|         apertus|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      minimax-m2|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.53e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.74e-07)|
+|      minimax-m2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.60e-12)|
+|      minimax-m2|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          cogvlm|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.29e-07)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|          cogvlm|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|          cogvlm|                                                 Meta| Dense|  [1;32mOK[0m (2.29e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|            rnd1|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.73e-07)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|            rnd1|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|            rnd1|                                                 Meta|   MoE|  [1;32mOK[0m (2.73e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|  pangu-embedded|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.40e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.33e-07)|
+|  pangu-embedded|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.12e-13)|
+|  pangu-embedded|                                                 Meta| Dense|  [1;32mOK[0m (2.40e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.33e-07)|
+|        mistral3|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.34e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.22e-07)|
+|        mistral3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.14e-12)|
+|        mistral3|                                                 Meta| Dense|  [1;32mOK[0m (2.34e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.22e-07)|
+|        mistral3|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.10e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.23e-07)|
+|        mistral3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.06e-13)|
+|        mistral3|                                                 Meta|   MoE|  [1;32mOK[0m (2.10e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.23e-07)|
+|        mistral4|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (6.50e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|        mistral4|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.08e-12)|
+|        mistral4|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|  mistral-large4|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.15e-06)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|  mistral-large4|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.77e-11)|
+|  mistral-large4|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       nemochonk|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (7.48e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.47e-08)|
+|       nemochonk|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|     [1;33mSKIP[0m|  [1;32mOK[0m (5.08e-15)|
+|       nemochonk|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       paddleocr|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.40e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.33e-07)|
+|       paddleocr|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (5.12e-13)|
+|       paddleocr|                                                 Meta|   MoE|  [1;32mOK[0m (2.40e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.33e-07)|
+|           mimo2|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.61e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.16e-07)|
+|           mimo2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.63e-13)|
+|           mimo2|                                                 Meta|   MoE|  [1;32mOK[0m (2.61e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.16e-07)|
+|          step35|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.45e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.30e-07)|
+|          step35|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.94e-13)|
+|          step35|                                                 Meta|   MoE|  [1;32mOK[0m (1.45e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.30e-07)|
+|        spark2_5|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.37e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.10e-07)|
+|        spark2_5|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (7.39e-13)|
+|        spark2_5|                                                 Meta| Dense|  [1;32mOK[0m (2.37e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.10e-07)|
+|     llama-embed|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     llama-embed|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     llama-embed|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     llama-embed|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     llama-embed|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|     llama-embed|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       maincoder|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.87e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.84e-07)|
+|       maincoder|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.52e-13)|
+|       maincoder|                                                 Meta| Dense|  [1;32mOK[0m (2.87e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.84e-07)|
+|     maion-coder|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (4.53e-07)|       [1;32mOK[0m|  [1;32mOK[0m (4.13e-07)|
+|     maion-coder|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.67e-12)|
+|     maion-coder|                                                 Meta|   MoE|  [1;32mOK[0m (4.53e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (4.13e-07)|
+|     kimi-linear|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.19e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|     kimi-linear|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.40e-14)|
+|     kimi-linear|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|         kimi-k3|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.05e-06)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|         kimi-k3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.66e-14)|
+|         kimi-k3|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        kimi-k31|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.05e-06)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|        kimi-k31|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.66e-14)|
+|        kimi-k31|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|           raon1|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.33e-07)|       [1;32mOK[0m|  [1;32mOK[0m (0.00e+00)|
+|           raon1|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (8.94e-15)|
+|           raon1|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       glm5-next|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (5.96e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.22e-07)|
+|       glm5-next|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.14e-14)|
+|       glm5-next|                                                 Meta|   MoE|  [1;32mOK[0m (5.96e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.22e-07)|
+|          talkie|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (7.03e-07)|       [1;32mOK[0m|  [1;32mOK[0m (4.86e-07)|
+|          talkie|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.08e-12)|
+|          talkie|                                                 Meta| Dense|  [1;32mOK[0m (7.03e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (4.86e-07)|
+|          mellum|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.57e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.80e-07)|
+|          mellum|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.24e-13)|
+|          mellum|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      minimax-m3|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (3.11e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.51e-07)|
+|      minimax-m3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (6.10e-12)|
+|      minimax-m3|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        nanbeige|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.72e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.63e-07)|
+|        nanbeige|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (9.54e-14)|
+|        nanbeige|                                                 Meta| Dense|  [1;32mOK[0m (2.72e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.63e-07)|
+|        qwen3tts|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.54e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.43e-07)|
+|        qwen3tts|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.12e-13)|
+|        qwen3tts|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       pockettts|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.24e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.89e-07)|
+|       pockettts|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (7.72e-11)|
+|       pockettts|                                                 Meta| Dense|  [1;32mOK[0m (2.24e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.89e-07)|
+|           moshi|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.97e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.42e-07)|
+|           moshi|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.09e-12)|
+|           moshi|                                                 Meta| Dense|  [1;32mOK[0m (2.97e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.42e-07)|
+|          zonos3|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.38e-07)|       [1;32mOK[0m|  [1;32mOK[0m (6.45e-08)|
+|          zonos3|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.12e-14)|
+|          zonos3|                                                 Meta|   MoE|  [1;32mOK[0m (2.38e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (6.45e-08)|
+|          kokoro|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          kokoro|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          kokoro|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       tiny-voca|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       tiny-voca|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       tiny-voca|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|      minimax-01|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.08e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.42e-07)|
+|      minimax-01|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (3.33e-14)|
+|      minimax-01|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        hrm_text|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (9.97e-06)|       [1;32mOK[0m|  [1;32mOK[0m (9.92e-06)|
+|        hrm_text|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.21e-08)|
+|        hrm_text|                                                 Meta| Dense|  [1;32mOK[0m (9.97e-06)|     [1;33mSKIP[0m|  [1;32mOK[0m (9.92e-06)|
+|      k2-horizon|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.82e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.58e-07)|
+|      k2-horizon|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.52e-11)|
+|      k2-horizon|                                                 Meta| Dense|  [1;32mOK[0m (2.82e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.58e-07)|
+|      k2-horizon|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (1.88e-07)|       [1;32mOK[0m|  [1;32mOK[0m (1.46e-07)|
+|      k2-horizon|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.87e-13)|
+|      k2-horizon|                                                 Meta|   MoE|  [1;32mOK[0m (1.88e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.46e-07)|
+|            beam|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (5.09e-07)|       [1;32mOK[0m|  [1;32mOK[0m (4.26e-07)|
+|            beam|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.77e-11)|
+|            beam|                                                 Meta|   MoE|  [1;32mOK[0m (5.09e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (4.26e-07)|
+|            ergo|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (4.11e-07)|       [1;32mOK[0m|  [1;32mOK[0m (3.00e-07)|
+|            ergo|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (1.18e-12)|
+|            ergo|                                                 Meta|   MoE|  [1;32mOK[0m (4.11e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (3.00e-07)|
+|     bienenelfe1|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (2.94e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.58e-07)|
+|     bienenelfe1|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.17e-13)|
+|     bienenelfe1|                                                 Meta|   MoE|  [1;32mOK[0m (2.94e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.58e-07)|
+|        kolibri1|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        kolibri1|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|        kolibri1|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|          limite|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (2.26e-06)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|          limite|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|          limite|                                                 Meta| Dense|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       ricursive|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (8.89e-08)|       [1;32mOK[0m|  [1;32mOK[0m (1.52e-08)|
+|       ricursive|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.13e-15)|
+|       ricursive|                                                 Meta| Dense|  [1;32mOK[0m (8.89e-08)|     [1;33mSKIP[0m|  [1;32mOK[0m (1.52e-08)|
+|        inkling2|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (3.06e-07)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|        inkling2|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|[1;33mSKIP[0m           |
+|        inkling2|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   inkling2_loop|                      AMD Radeon RX 7800 XT (Vulkan0)|   MoE|  [1;32mOK[0m (7.72e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   inkling2_loop|AMD Ryzen 5 7500F 6-Core Processor              (CPU)|   MoE|  [1;32mOK[0m (0.00e+00)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   inkling2_loop|                                                 Meta|   MoE|[1;33mSKIP[0m           |     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   inkling2_loop|                                         Host experts|   MoE|  [1;32mOK[0m (7.72e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   inkling2_loop|                                            MoE cache|   MoE|  [1;32mOK[0m (2.80e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   inkling2_loop|                               MoE cache, no eviction|   MoE|  [1;32mOK[0m (2.80e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   inkling2_loop|                                  MoE cache, non-host|   MoE|  [1;32mOK[0m (2.80e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   inkling2_loop|                                 MoE cache, CPU share|   MoE|  [1;32mOK[0m (2.79e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|   inkling2_loop|                                 MoE cache, host tier|   MoE|  [1;32mOK[0m (2.80e-07)|     [1;33mSKIP[0m|[1;33mSKIP[0m           |
+|       domynedge|                      AMD Radeon RX 7800 XT (Vulkan0)| Dense|  [1;32mOK[0m (3.85e-07)|       [1;32mOK[0m|  [1;32mOK[0m (2.77e-07)|
+|       domynedge|AMD Ryzen 5 7500F 6-Core Processor              (CPU)| Dense|  [1;32mOK[0m (0.00e+00)|       [1;32mOK[0m|  [1;32mOK[0m (4.49e-13)|
+|       domynedge|                                                 Meta| Dense|  [1;32mOK[0m (3.85e-07)|     [1;33mSKIP[0m|  [1;32mOK[0m (2.77e-07)|
+Summary: all 462 test(s) passed
+1.23.610.115 I operator (): default
+1.23.617.603 I operator (): BOOL array 1,1,1,1
+1.23.624.015 I operator (): UINT32 scalar 1
+1.23.629.974 I operator (): UINT32 array 1,0,1,1
+llama4 rope_pattern: nmse(BOOL, scalar) = 0.00e+00, nmse(default, all-RoPE) = 1.37e-03, nmse(1,0,1,1, all-RoPE) = 4.55e-03
+Summary: llama4 rope_pattern test passed

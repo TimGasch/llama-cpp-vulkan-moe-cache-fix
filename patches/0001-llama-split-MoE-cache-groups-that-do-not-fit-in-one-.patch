@@ -1,0 +1,656 @@
+From 416d9f07d64302e262af0347c8417f36c19f8ef5 Mon Sep 17 00:00:00 2001
+From: WWEEEE-art <tim.gasch@proton.me>
+Date: Tue, 29 Dec 2026 15:37:44 +0100
+Subject: [PATCH] llama : split MoE cache groups that do not fit in one
+ allocation
+
+A group keeps one bank tensor per expert tensor and a tensor cannot be split
+across buffers, so large caches fail where a bank exceeds the device limit.
+Vulkan now reports that limit and the cache splits such groups.
+
+Assisted-by: Claude Sonnet 5.6
+---
+ docs/moe-cache.md                    |   3 +
+ ggml/include/ggml-backend.h          |   2 +
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp |  16 ++
+ src/llama-context.cpp                |   8 +
+ src/llama-context.h                  |   1 +
+ src/llama-ext.h                      |  14 ++
+ src/llama-moe-cache.cpp              | 213 +++++++++++++++++++++++++--
+ src/llama-moe-cache.h                |   2 +
+ tests/test-moe-cache-ops.cpp         | 191 ++++++++++++++++++++++++
+ 9 files changed, 435 insertions(+), 15 deletions(-)
+
+diff --git a/docs/moe-cache.md b/docs/moe-cache.md
+index 7bcfb96c7..863a5a7b8 100644
+--- a/docs/moe-cache.md
++++ b/docs/moe-cache.md
+@@ -11,6 +11,8 @@ The experts can also be in a CPU buffer that is not host memory, for example a b
+ | `--moe-cache-cpu-share F` | share of the cache misses computed on the CPU from the host experts instead of uploaded, once the cache is full (default: 0) |
+ | `--moe-cache-fit` | pick the arguments that are not given, see [Picking the arguments](#picking-the-arguments) |
+ 
++The cache keeps the experts of layers with the same layout in one tensor for each expert tensor (a bank), and a bank is one allocation. When a bank would be larger than the largest allocation of the device (Vulkan reports `maxBufferSize` and `maxMemoryAllocationSize`, often 2 or 4 GiB), those layers are split into groups that each have their own banks and LRU. The log shows the split.
++
+ `--moe-cache-host-mib` adds an LRU tier in pinned host memory between the cache and the model files, for models that do not fit in RAM. Use it with `--moe-cache-mib` or `--moe-cache-fit`. It is allocated in chunks of up to 512 MiB, in pageable memory when pinning fails, and cut to the chunks that could be allocated. A miss of the cache that the tier holds is uploaded from it without a read of the model files. A miss of both is read from the mmap'd experts into a slot of the tier, and uploaded from there. The tier takes its RAM from the page cache: direct I/O (see below) is used when the experts do not fit in the RAM that the tier leaves. Layers whose experts are already in pinned memory (`-lm none`, `-lm mlock`, `-lm dio`) or all fit in the cache do not use the tier. Large batches (prompt processing) use the tier too: an expert that the tier has is uploaded from it, an expert that is read from the model files gets an unused slot of the tier, or else the slot of an expert that the cache also has. Large batches replace no other expert. The CPU share reads the mmap'd experts.
+ 
+ With the CUDA backend and host experts that are loaded into pinned memory (`-lm none`, `-lm mlock`, `-lm dio`), batches of up to 8 tokens look up the cache and copy the missing experts on the device, within the graph, without a round trip to the host per layer. With a CPU share, the device picks the misses left to the CPU and passes them to the host from within the graph; the CPU computes them while the device computes the other experts. This needs all the cached layers on one device and threads (`-t`, `-tb`) that leave at least 2 CPUs free. When other programs use all the CPUs it is much slower than the lookup on the host. This is not used with mmap'd experts, also when they are pinned in place; `LLAMA_MOE_CACHE_IN_GRAPH=0` turns it off.
+@@ -76,5 +78,6 @@ From these runs it fits the upload and CPU speeds of the machine, then replays t
+ |---|---|---|
+ | `LLAMA_MOE_CACHE_WARMUP` | on | `0`: do not fill the cache with whole layers, front to back, when the context is created |
+ | `LLAMA_MOE_CACHE_IN_GRAPH` | on, where it applies (see above) | `0`: look up the cache on the host for all ubatches |
++| `LLAMA_MOE_CACHE_MAX_ALLOC_SIZE` | what the backend reports | `<bytes>`: a smaller size limit of a bank, for testing or when the driver fails below the limit that it reports |
+ | `LLAMA_MOE_CACHE_DIRECT_IO` | by the model size and the RAM that the host tier leaves, see [Models larger than the RAM](#models-larger-than-the-ram) | `0`: always read through mmap; `1`: always use direct I/O for the unpinned experts |
+ | `LLAMA_MOE_CACHE_TRACE` | unset | `<file>`: write the routing trace that `scripts/moe-cache-tune.py` replays; turns off the lookup within the graph |
+diff --git a/ggml/include/ggml-backend.h b/ggml/include/ggml-backend.h
+index 2c8434b8c..e459b5981 100644
+--- a/ggml/include/ggml-backend.h
++++ b/ggml/include/ggml-backend.h
+@@ -234,6 +234,8 @@ extern "C" {
+     typedef void                         (*ggml_backend_set_n_threads_t)(ggml_backend_t backend, int n_threads);
+     // Get additional buffer types provided by the device (returns a NULL-terminated array)
+     typedef ggml_backend_buffer_type_t * (*ggml_backend_dev_get_extra_bufts_t)(ggml_backend_dev_t device);
++    // Max size of one tensor in buft, ggml_backend_buft_get_max_size can be a smaller preferred size of the buffers
++    typedef size_t                       (*ggml_backend_buft_get_max_alloc_size_t)(ggml_backend_buffer_type_t buft);
+     // Preprocess a graph before scheduling, e.g. to prefetch supports_op results for all nodes so that later calls are cheap
+     typedef void                         (*ggml_backend_dev_graph_preprocess_t)(ggml_backend_dev_t device, const struct ggml_cgraph * graph);
+     // Set the abort callback for the backend
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index a03ed0f44..4260866f0 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -21085,11 +21085,27 @@ static ggml_backend_feature * ggml_backend_vk_get_features(ggml_backend_reg_t re
+     return features + 1;
+ }
+ 
++// get_max_size is the preferred size of a buffer, a single tensor can have a larger buffer up to this size
++static size_t ggml_backend_vk_buffer_type_get_max_alloc_size(ggml_backend_buffer_type_t buft) {
++    ggml_backend_vk_device_context * ctx = (ggml_backend_vk_device_context *) ggml_backend_buft_get_device(buft)->context;
++    const vk_device device = ggml_vk_get_device(ctx->device);
++
++    uint64_t res = std::min<uint64_t>({device->max_buffer_size, device->max_memory_allocation_size, SIZE_MAX});
++    // without 64-bit indexing a shader cannot bind more than maxStorageBufferRange
++    if (!device->shader_64b_indexing) {
++        res = std::min<uint64_t>(res, device->properties.limits.maxStorageBufferRange);
++    }
++    return res;
++}
++
+ static void * ggml_backend_vk_reg_get_proc_address(ggml_backend_reg_t reg, const char * name) {
+     UNUSED(reg);
+     if (strcmp(name, "ggml_backend_get_features") == 0) {
+         return (void *) ggml_backend_vk_get_features;
+     }
++    if (strcmp(name, "ggml_backend_buft_get_max_alloc_size") == 0) {
++        return (void *) ggml_backend_vk_buffer_type_get_max_alloc_size;
++    }
+ #if !defined(_WIN32)
+     if (strcmp(name, "ggml_backend_comm_init") == 0) {
+         return (void *) ggml_backend_vk_comm_init;
+diff --git a/src/llama-context.cpp b/src/llama-context.cpp
+index 0cab7998a..591671132 100644
+--- a/src/llama-context.cpp
++++ b/src/llama-context.cpp
+@@ -4841,6 +4841,10 @@ llama_test_moe_cache_host_info llama_context::moe_cache_host_info() const {
+     return moe_cache ? moe_cache->host_info() : llama_test_moe_cache_host_info{};
+ }
+ 
++std::vector<llama_test_moe_cache_group> llama_context::moe_cache_group_info() const {
++    return moe_cache ? moe_cache->group_info() : std::vector<llama_test_moe_cache_group>{};
++}
++
+ size_t llama_context::moe_cache_borrow_size(ggml_backend_dev_t dev) const {
+     return moe_cache ? moe_cache->borrow_size(dev) : 0;
+ }
+@@ -5896,6 +5900,10 @@ llama_test_moe_cache_host_info llama_test_get_moe_cache_host_info(const struct l
+     return ctx->moe_cache_host_info();
+ }
+ 
++std::vector<llama_test_moe_cache_group> llama_test_get_moe_cache_groups(const struct llama_context * ctx) {
++    return ctx->moe_cache_group_info();
++}
++
+ size_t llama_get_moe_cache_borrow_size(const struct llama_context * ctx, ggml_backend_dev_t dev) {
+     return ctx->moe_cache_borrow_size(dev);
+ }
+diff --git a/src/llama-context.h b/src/llama-context.h
+index 7e065e0b6..7c7e7d530 100644
+--- a/src/llama-context.h
++++ b/src/llama-context.h
+@@ -219,6 +219,7 @@ struct llama_context {
+ 
+     llama_test_moe_cache_borrow_info moe_cache_borrow_info(ggml_backend_dev_t dev) const;
+     llama_test_moe_cache_host_info   moe_cache_host_info() const;
++    std::vector<llama_test_moe_cache_group> moe_cache_group_info() const;
+ 
+     size_t moe_cache_borrow_size(ggml_backend_dev_t dev) const;
+ 
+diff --git a/src/llama-ext.h b/src/llama-ext.h
+index 1f4e13c11..5f538623d 100644
+--- a/src/llama-ext.h
++++ b/src/llama-ext.h
+@@ -189,6 +189,20 @@ struct llama_test_moe_cache_host_info {
+ 
+ LLAMA_API llama_test_moe_cache_host_info llama_test_get_moe_cache_host_info(const struct llama_context * ctx);
+ 
++// layers that share the banks of the MoE cache, a group of layers with the same expert layout or a part of one
++struct llama_test_moe_cache_group {
++    int32_t n_layers;
++    int32_t n_slots;   // 0 if the layers are not cached
++    size_t  bank_size; // of the largest bank
++};
++
++LLAMA_API std::vector<llama_test_moe_cache_group> llama_test_get_moe_cache_groups(const struct llama_context * ctx);
++
++// how a group is split if a bank holds at most max_slots experts, n_extra slots of each bank cache no expert
++// bank_size is not set
++LLAMA_API std::vector<llama_test_moe_cache_group> llama_test_moe_cache_split(
++    int32_t n_layers, int32_t n_expert, int32_t n_slots, int32_t n_used, int32_t n_extra, int32_t max_slots);
++
+ LLAMA_API std::vector<ggml_tensor *> llama_memory_get_tensors(const llama_memory_t mem);
+ 
+ // the backend buffers that a state write of this memory would touch - empty caches report none
+diff --git a/src/llama-moe-cache.cpp b/src/llama-moe-cache.cpp
+index 70dc34981..e180fdbc4 100644
+--- a/src/llama-moe-cache.cpp
++++ b/src/llama-moe-cache.cpp
+@@ -466,6 +466,82 @@ static bool llama_moe_cache_needs_cache(const ggml_tensor * t) {
+     return t != nullptr && llama_moe_cache_is_cpu_weight(t) && !ggml_backend_buffer_is_host(t->buffer);
+ }
+ 
++// the largest tensor that buft can hold, a bank cannot be split across allocations
++static size_t llama_moe_cache_max_alloc_size(ggml_backend_buffer_type_t buft) {
++    ggml_backend_buft_get_max_alloc_size_t get_max_alloc_size = nullptr;
++    if (ggml_backend_dev_t dev = ggml_backend_buft_get_device(buft); dev != nullptr) {
++        get_max_alloc_size = (ggml_backend_buft_get_max_alloc_size_t) ggml_backend_reg_get_proc_address(
++            ggml_backend_dev_backend_reg(dev), "ggml_backend_buft_get_max_alloc_size");
++    }
++    size_t res = get_max_alloc_size ? get_max_alloc_size(buft) : ggml_backend_buft_get_max_size(buft);
++
++    // can only lower the limit: for testing, and for a driver that fails below the limit that it reports
++    if (const char * env = getenv("LLAMA_MOE_CACHE_MAX_ALLOC_SIZE"); env != nullptr) {
++        const unsigned long long limit = strtoull(env, nullptr, 10);
++        if (limit > 0 && limit < res) {
++            res = (size_t) limit;
++        }
++    }
++    return res;
++}
++
++// splits the n_layers layers of a group into parts with their own banks, a bank holds at most max_slots cached experts
++// each part needs n_used slots, and its banks have n_extra slots that cache no expert
++// returns {layers, slots} of each part: the fewest parts that hold the most experts, empty if a bank cannot hold n_used
++static std::vector<std::pair<int32_t, int32_t>> llama_moe_cache_split(
++        int32_t n_layers, int32_t n_expert, int32_t n_slots, int32_t n_used, int32_t n_extra, int32_t max_slots) {
++    if (max_slots < n_used || n_slots < n_used) {
++        return {};
++    }
++
++    // the layers of part i of n_parts
++    auto part_layers = [&](int32_t i, int32_t n_parts) {
++        return (int32_t) ((int64_t) n_layers*(i + 1)/n_parts - (int64_t) n_layers*i/n_parts);
++    };
++    auto part_cap = [&](int32_t i, int32_t n_parts) {
++        return (int32_t) std::min<int64_t>(max_slots, (int64_t) part_layers(i, n_parts)*n_expert);
++    };
++
++    int32_t n_parts = 0;
++    int64_t n_best  = 0; // experts that n_parts parts hold
++    for (int32_t k = 1; k <= n_layers; ++k) {
++        // the extra slots of the added banks come out of the budget
++        const int64_t budget = n_slots - (int64_t) (k - 1)*n_extra;
++        if (budget < (int64_t) k*n_used) {
++            break;
++        }
++        int64_t cap = 0;
++        for (int32_t i = 0; i < k; ++i) {
++            cap += part_cap(i, k);
++        }
++        const int64_t n = std::min(budget, cap);
++        if (n > n_best) {
++            n_best  = n;
++            n_parts = k;
++        }
++        if (cap >= budget) {
++            break;
++        }
++    }
++
++    // the slots follow the layers, within [n_used, part_cap]
++    std::vector<std::pair<int32_t, int32_t>> res(n_parts);
++    int64_t n_left = n_best;
++    for (int32_t i = 0, il = 0; i < n_parts; ++i) {
++        const int32_t n = part_layers(i, n_parts);
++        const int64_t share = n_best*(il + n)/n_layers - n_best*il/n_layers;
++        res[i] = { n, (int32_t) std::clamp<int64_t>(share, n_used, part_cap(i, n_parts)) };
++        n_left -= res[i].second;
++        il += n;
++    }
++    for (int32_t i = 0; i < n_parts && n_left != 0; ++i) {
++        const int64_t n = std::clamp<int64_t>(res[i].second + n_left, n_used, part_cap(i, n_parts));
++        n_left -= n - res[i].second;
++        res[i].second = (int32_t) n;
++    }
++    return res;
++}
++
+ // copy of the graph of t in ctx: the tensors in map are replaced, the host weights are kept, nullptr if the graph has any other leaf
+ static ggml_tensor * llama_moe_cache_copy_graph(ggml_context * ctx, ggml_tensor * t, std::unordered_map<const ggml_tensor *, ggml_tensor *> & map) {
+     const auto it = map.find(t);
+@@ -1176,6 +1252,7 @@ struct llama_moe_cache::impl {
+         std::vector<int32_t> cpu_experts;   // experts set in cpu_map
+         uint32_t cpu_acc = 0;               // fraction of a miss carried over to the next plan, in 1/65536
+         int32_t n_used = 0;                 // experts selected per token by the graph, set by build_lookup
++        size_t n_scalar = 0;                // per-tensor scales
+         std::vector<ggml_tensor *> experts; // host expert tensors, in the order of the banks
+         std::vector<std::array<std::vector<float>, LLAMA_MOE_CACHE_SCALE_COUNT>> scales;
+         std::vector<int32_t> host_slot_map;
+@@ -1425,6 +1502,7 @@ struct llama_moe_cache::impl {
+             }
+ 
+             layers[il].phys_il = (int32_t) il;
++            layers[il].n_scalar = n_scalar;
+             owners.push_back({ (int32_t) il, id, experts, scales });
+             it->layers.push_back(il);
+             it->n_scalar += n_scalar;
+@@ -1516,6 +1594,100 @@ struct llama_moe_cache::impl {
+ 
+         // within a device the budget is split by the size of the experts, so each group caches the same fraction of its experts
+         cpu_share_q = (uint32_t) std::lround(cpu_share*65536.0f);
++        auto budget_fraction_of = [&](const group & g) {
++            const device & d = devices[g.id];
++            return d.split/split_sum*g.host_bytes/d.host_bytes;
++        };
++        // the most slots for which every bank of the group fits in one allocation
++        auto max_slots_alloc = [&](const group & g, size_t limit) {
++            ggml_backend_buffer_type_t buft = devices[g.id].buft;
++            const size_t alignment = ggml_backend_buft_get_alignment(buft);
++            const size_t n_extra   = n_zero + 1;
++            size_t res = INT32_MAX;
++            for (size_t ip = 0; ip < g.ref.size(); ++ip) {
++                ggml_tensor bank = *g.ref[ip];
++                size_t n = std::min<size_t>(res, limit/bank.nb[2]);
++                for (; n > n_extra; --n) {
++                    bank.ne[2] = n;
++                    if (GGML_PAD(ggml_backend_buft_get_alloc_size(buft, &bank), alignment) <= limit) {
++                        break;
++                    }
++                }
++                res = std::min(res, n);
++                for (int64_t rows : g.scale_rows[ip]) {
++                    if (rows > 0) {
++                        res = std::min<size_t>(res, (limit - limit % alignment)/(rows*sizeof(float)));
++                    }
++                }
++            }
++            return (int32_t) (res > n_extra ? res - n_extra : 0);
++        };
++
++        // the slots of each group within its budget, the groups with a bank that does not fit in one allocation are split
++        std::vector<group> parts;
++        for (group & g : groups) {
++            const int32_t n_expert  = g.ref[0]->ne[2];
++            const size_t  budget    = (size_t) (size*budget_fraction_of(g));
++            const int32_t max_slots = g.layers.size()*n_expert;
++            while (g.n_slots < max_slots && alloc_size(g, g.n_slots + 1) <= budget) {
++                g.n_slots++;
++            }
++            if (g.n_slots < n_expert_used) {
++                if (!g.host) {
++                    throw std::runtime_error("MoE cache budget is too small for the experts that are not in host memory");
++                }
++                LLAMA_LOG_WARN("%s: MoE cache budget is too small for %zu layers, they are not cached\n", __func__, g.layers.size());
++                g.n_slots = 0;
++                parts.push_back(std::move(g));
++                continue;
++            }
++
++            const size_t  limit    = llama_moe_cache_max_alloc_size(devices[g.id].buft);
++            const int32_t max_bank = max_slots_alloc(g, limit);
++            if (g.n_slots <= max_bank) {
++                parts.push_back(std::move(g));
++                continue;
++            }
++            const auto split = llama_moe_cache_split(g.layers.size(), n_expert, g.n_slots, n_expert_used, n_zero + 1, max_bank);
++            if (split.empty()) {
++                if (!g.host) {
++                    throw std::runtime_error("the experts of one token do not fit in one allocation of the MoE cache");
++                }
++                LLAMA_LOG_WARN("%s: the experts of one token do not fit in one allocation of %.2f MiB, %zu layers are not cached\n", __func__,
++                    limit/1024.0/1024.0, g.layers.size());
++                g.n_slots = 0;
++                parts.push_back(std::move(g));
++                continue;
++            }
++
++            int32_t n_slots = 0;
++            size_t  il0     = 0;
++            for (const auto & [n_layers, n_part_slots] : split) {
++                group p;
++                p.id         = g.id;
++                p.ref        = g.ref;
++                p.scale_rows = g.scale_rows;
++                p.host       = g.host;
++                p.layers     = std::vector<int32_t>(g.layers.begin() + il0, g.layers.begin() + il0 + n_layers);
++                p.n_slots    = n_part_slots;
++                // the layers of a group have experts of the same size
++                p.host_bytes = g.host_bytes/g.layers.size()*n_layers;
++                for (int32_t il : p.layers) {
++                    p.n_scalar += layers[il].n_scalar;
++                }
++                n_slots += p.n_slots;
++                il0     += n_layers;
++                parts.push_back(std::move(p));
++            }
++            LLAMA_LOG_INFO("%s: one allocation holds at most %.2f MiB, split %zu layers (%s) into %zu groups\n", __func__,
++                limit/1024.0/1024.0, g.layers.size(), ggml_type_name(g.ref.back()->type), split.size());
++            // splitting costs the extra slots of the added banks, more is lost only if the parts cannot hold the budget
++            if (n_slots < g.n_slots - (int32_t) (split.size() - 1)*(n_zero + 1)) {
++                LLAMA_LOG_WARN("%s: the allocation limit leaves %d of the %d slots of %zu layers\n", __func__, n_slots, g.n_slots, g.layers.size());
++            }
++        }
++        groups = std::move(parts);
++
+         if (const char * path = getenv("LLAMA_MOE_CACHE_TRACE"); path != nullptr && *path != '\0') {
+             trace = fopen(path, "wb");
+             if (trace == nullptr) {
+@@ -1532,23 +1704,13 @@ struct llama_moe_cache::impl {
+         std::vector<size_t> n_tensors(devices.size(), 0);
+         size_t n_tensors_host = 0;
+         for (group & g : groups) {
+-            const device & d = devices[g.id];
+-            const double  budget_fraction = d.split/split_sum*g.host_bytes/d.host_bytes;
+-            const int32_t n_expert        = g.ref[0]->ne[2];
+-            const size_t  budget          = (size_t) (size*budget_fraction);
+-            const size_t  budget_host     = (size_t) (host_size*budget_fraction);
+-            const int32_t max_slots       = g.layers.size()*n_expert;
+-            while (g.n_slots < max_slots && alloc_size(g, g.n_slots + 1) <= budget) {
+-                g.n_slots++;
+-            }
+-            if (g.n_slots < n_expert_used) {
+-                if (!g.host) {
+-                    throw std::runtime_error("MoE cache budget is too small for the experts that are not in host memory");
+-                }
+-                LLAMA_LOG_WARN("%s: MoE cache budget is too small for %zu layers, they are not cached\n", __func__, g.layers.size());
+-                g.n_slots = 0;
++            if (g.n_slots == 0) {
+                 continue;
+             }
++            const device & d = devices[g.id];
++            const int32_t n_expert    = g.ref[0]->ne[2];
++            const size_t  budget_host = (size_t) (host_size*budget_fraction_of(g));
++            const int32_t max_slots   = g.layers.size()*n_expert;
+             g.lru.init(model.layers.size(), n_expert, g.n_slots);
+             size_t n_scales = 0;
+             for (const auto & rows : g.scale_rows) {
+@@ -3744,6 +3906,27 @@ llama_test_moe_cache_borrow_info llama_moe_cache::borrow_info(ggml_backend_dev_t
+     return res;
+ }
+ 
++std::vector<llama_test_moe_cache_group> llama_test_moe_cache_split(
++        int32_t n_layers, int32_t n_expert, int32_t n_slots, int32_t n_used, int32_t n_extra, int32_t max_slots) {
++    std::vector<llama_test_moe_cache_group> res;
++    for (const auto & [layers, slots] : llama_moe_cache_split(n_layers, n_expert, n_slots, n_used, n_extra, max_slots)) {
++        res.push_back({ layers, slots, 0 });
++    }
++    return res;
++}
++
++std::vector<llama_test_moe_cache_group> llama_moe_cache::group_info() const {
++    std::vector<llama_test_moe_cache_group> res;
++    for (const auto & g : pimpl->groups) {
++        size_t bank_size = 0;
++        for (const ggml_tensor * bank : g.banks) {
++            bank_size = std::max(bank_size, ggml_nbytes(bank));
++        }
++        res.push_back({ (int32_t) g.layers.size(), g.n_slots, bank_size });
++    }
++    return res;
++}
++
+ llama_test_moe_cache_host_info llama_moe_cache::host_info() const {
+     llama_test_moe_cache_host_info res = {};
+     for (const auto & g : pimpl->groups) {
+diff --git a/src/llama-moe-cache.h b/src/llama-moe-cache.h
+index ad2ac38db..6dcf026ae 100644
+--- a/src/llama-moe-cache.h
++++ b/src/llama-moe-cache.h
+@@ -10,6 +10,7 @@ struct llama_model;
+ struct llm_graph_context;
+ struct llama_test_moe_cache_borrow_info;
+ struct llama_test_moe_cache_host_info;
++struct llama_test_moe_cache_group;
+ 
+ // the experts of a MoE layer, as llm_graph_context::build_moe_ffn passes them to the MoE cache
+ struct llama_moe_cache_layer {
+@@ -139,6 +140,7 @@ public:
+ 
+     llama_test_moe_cache_borrow_info borrow_info(ggml_backend_dev_t dev) const;
+     llama_test_moe_cache_host_info host_info() const;
++    std::vector<llama_test_moe_cache_group> group_info() const;
+ 
+ private:
+     struct impl;
+diff --git a/tests/test-moe-cache-ops.cpp b/tests/test-moe-cache-ops.cpp
+index 99d94c485..9743b0b47 100644
+--- a/tests/test-moe-cache-ops.cpp
++++ b/tests/test-moe-cache-ops.cpp
+@@ -1183,11 +1183,186 @@ static test_result test_host_large(ggml_backend_dev_t dev, std::string & err) {
+     return decode(32, 4) && decode(64, 4) ? TEST_OK : TEST_FAIL;
+ }
+ 
++static void set_env(const char * name, const char * value) {
++#if defined(_WIN32)
++    _putenv_s(name, value != nullptr ? value : "");
++#else
++    if (value != nullptr) {
++        setenv(name, value, 1);
++    } else {
++        unsetenv(name);
++    }
++#endif
++}
++
++// a bank holds at most limit bytes (0: the limit of the device), the group of the 5 MoE layers is split into n_groups
++static test_result test_split(ggml_backend_dev_t dev, std::string & err, size_t limit, int n_groups, int n_slots) {
++    gguf_context_ptr meta = borrow_model_meta();
++    ggml_backend_dev_t cpu[] = { nullptr };
++    llama_model_params mp = llama_model_default_params();
++    mp.devices  = cpu;
++    mp.load_mtp = true;
++    llama_model_ptr model_cpu(llama_model_init_from_user(meta.get(), set_borrow_tensor, nullptr, mp));
++
++    ggml_backend_dev_t devs[] = { dev, nullptr };
++    const llama_model_tensor_buft_override overrides[] = { llm_ffn_exps_cpu_override(), { nullptr, nullptr } };
++    mp.devices               = devs;
++    mp.tensor_buft_overrides = overrides;
++    llama_model_ptr model(llama_model_init_from_user(meta.get(), set_borrow_tensor, nullptr, mp));
++    if (!model_cpu || !model) {
++        err = "failed to create model";
++        return TEST_FAIL;
++    }
++
++    llama_context_params cp = llama_context_default_params();
++    cp.n_threads       = 4;
++    cp.n_threads_batch = 4;
++    cp.n_ctx           = 256;
++    cp.n_ubatch        = 64;
++    llama_context_ptr ctx_cpu(llama_init_from_model(model_cpu.get(), cp));
++
++    // a slot takes 192 KiB in the bank of ffn_gate_up_exps and 96 KiB in that of ffn_down_exps, 24 MiB hold 84 of them
++    cp.moe_cache_size = 24*1024*1024;
++    set_env("LLAMA_MOE_CACHE_MAX_ALLOC_SIZE", limit > 0 ? std::to_string(limit).c_str() : nullptr);
++    llama_context_ptr ctx(llama_init_from_model(model.get(), cp));
++    // a device without a size limit can move layers to its compute buffer, which adds a group, but not with ubatches this small
++    if (ctx && llama_test_get_moe_cache_borrow_info(ctx.get(), dev).n_layers != 0) {
++        cp.n_ubatch = llama_test_get_moe_cache_borrow_info(ctx.get(), dev).n_tokens;
++        ctx.reset();
++        ctx.reset(llama_init_from_model(model.get(), cp));
++    }
++    set_env("LLAMA_MOE_CACHE_MAX_ALLOC_SIZE", nullptr);
++    if (!ctx_cpu || !ctx) {
++        err = "failed to create context";
++        return TEST_FAIL;
++    }
++
++    const auto groups = llama_test_get_moe_cache_groups(ctx.get());
++    int sum_layers = 0;
++    int sum_slots  = 0;
++    for (const auto & g : groups) {
++        sum_layers += g.n_layers;
++        sum_slots  += g.n_slots;
++        if (limit > 0 && g.bank_size > limit) {
++            err = "bank of " + std::to_string(g.bank_size) + " bytes is above the limit";
++            return TEST_FAIL;
++        }
++    }
++    if ((int) groups.size() != n_groups || sum_layers != 5 || sum_slots != n_slots) {
++        err = std::to_string(groups.size()) + " groups with " + std::to_string(sum_layers) + " layers and " + std::to_string(sum_slots) + " slots";
++        return TEST_FAIL;
++    }
++
++    // small ubatches look up the cache, the large ones fill many slots or run past it
++    const uint32_t chunks[] = { 70, 1, 1, 1, 8, 33, 8, 1, 9, 1, 24, 2, 2 };
++    const int n_vocab = llama_vocab_n_tokens(llama_model_get_vocab(model.get()));
++    int pos = 0;
++    for (const uint32_t n : chunks) {
++        for (llama_context * cur : { ctx_cpu.get(), ctx.get() }) {
++            common_batch batch(cur);
++            for (uint32_t i = 0; i < n; ++i) {
++                batch.add((pos + i) % n_vocab, pos + i, 0, true);
++            }
++            if (llama_process(cur, LLAMA_PROCESS_TYPE_DECODE, batch.get())) {
++                err = "failed to decode at position " + std::to_string(pos);
++                return TEST_FAIL;
++            }
++        }
++        double error = 0.0;
++        double norm  = 0.0;
++        for (uint32_t i = 0; i < n; ++i) {
++            const float * out = llama_get_logits_ith(ctx.get(), i);
++            const float * ref = llama_get_logits_ith(ctx_cpu.get(), i);
++            if (!out || !ref) {
++                err = "missing logits at position " + std::to_string(pos + i);
++                return TEST_FAIL;
++            }
++            for (int j = 0; j < n_vocab; ++j) {
++                error += (out[j] - ref[j])*(out[j] - ref[j]);
++                norm  += ref[j]*ref[j];
++            }
++        }
++        if (!(error/norm <= 1e-4)) {
++            err = "logits at position " + std::to_string(pos) + ": NMSE " + std::to_string(error/norm);
++            return TEST_FAIL;
++        }
++        pos += n;
++    }
++    return TEST_OK;
++}
++
++// the split of the layers, for any allocation limit, without a device
++static bool test_split_plan(std::string & err) {
++    for (int32_t n_layers : { 1, 2, 3, 7, 40, 61 }) {
++        for (int32_t n_expert : { 16, 64, 256, 512 }) {
++            for (int32_t n_used : { 2, 8 }) {
++                for (int32_t n_extra : { 1, 9 }) {
++                    for (int32_t max_slots : { 1, 7, 9, 100, 255, 3640, 1 << 30 }) {
++                        for (int64_t n_slots : { (int64_t) n_used, (int64_t) max_slots + 1, (int64_t) n_layers*n_expert/3, (int64_t) n_layers*n_expert }) {
++                            const int32_t n = (int32_t) std::clamp<int64_t>(n_slots, n_used, (int64_t) n_layers*n_expert);
++                            const auto parts = llama_test_moe_cache_split(n_layers, n_expert, n, n_used, n_extra, max_slots);
++                            const std::string at = "layers=" + std::to_string(n_layers) + " experts=" + std::to_string(n_expert) +
++                                " slots=" + std::to_string(n) + " used=" + std::to_string(n_used) + " extra=" + std::to_string(n_extra) +
++                                " max=" + std::to_string(max_slots) + ": ";
++                            if (parts.empty() != (max_slots < n_used)) {
++                                err = at + std::to_string(parts.size()) + " parts";
++                                return false;
++                            }
++                            if (parts.empty()) {
++                                continue;
++                            }
++                            // the experts that k parts with their share of the layers can hold
++                            auto held = [&](int32_t k) {
++                                int64_t cap = 0;
++                                for (int32_t i = 0; i < k; ++i) {
++                                    const int64_t l = (int64_t) n_layers*(i + 1)/k - (int64_t) n_layers*i/k;
++                                    cap += std::min<int64_t>(max_slots, l*n_expert);
++                                }
++                                const int64_t budget = n - (int64_t) (k - 1)*n_extra;
++                                return budget < (int64_t) k*n_used ? 0 : std::min(budget, cap);
++                            };
++                            const int32_t n_parts = (int32_t) parts.size();
++                            int64_t sum_layers = 0;
++                            int64_t sum_slots  = 0;
++                            for (const auto & p : parts) {
++                                sum_layers += p.n_layers;
++                                sum_slots  += p.n_slots;
++                                if (p.n_layers < 1 || p.n_slots < n_used || p.n_slots > std::min<int64_t>(max_slots, (int64_t) p.n_layers*n_expert)) {
++                                    err = at + "part with " + std::to_string(p.n_layers) + " layers and " + std::to_string(p.n_slots) + " slots";
++                                    return false;
++                                }
++                            }
++                            if (sum_layers != n_layers || sum_slots != held(n_parts) || (n <= max_slots && (n_parts != 1 || sum_slots != n))) {
++                                err = at + std::to_string(n_parts) + " parts with " + std::to_string(sum_slots) + " slots";
++                                return false;
++                            }
++                            // no other number of parts holds more, and fewer parts hold less
++                            for (int32_t k = 1; k <= n_layers; ++k) {
++                                if (held(k) > sum_slots || (k < n_parts && held(k) == sum_slots)) {
++                                    err = at + std::to_string(k) + " parts are better than " + std::to_string(n_parts);
++                                    return false;
++                                }
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
++    return true;
++}
++
+ struct test_case {
+     std::string name;
+     std::function<test_result(ggml_backend_t, ggml_backend_dev_t, std::string &)> run;
+ };
+ 
++static test_case split_case(size_t limit, int n_groups, int n_slots) {
++    return { "split, limit=" + std::to_string(limit), [=](ggml_backend_t, ggml_backend_dev_t dev, std::string & err) {
++        return test_split(dev, err, limit, n_groups, n_slots);
++    } };
++}
++
+ static test_case fill_case(ggml_type type, std::array<int64_t, 3> ne, int dim, int n_src, int n_fill) {
+     const std::string name = std::string("fill: type=") + ggml_type_name(type) +
+         ", ne=[" + std::to_string(ne[0]) + "," + std::to_string(ne[1]) + "," + std::to_string(ne[2]) + "]" +
+@@ -1277,6 +1452,16 @@ int main(void) {
+ 
+     int n_ok   = 0;
+     int n_fail = 0;
++
++    std::string err_plan;
++    if (test_split_plan(err_plan)) {
++        printf("split plan: OK\n");
++        n_ok++;
++    } else {
++        printf("split plan: FAIL\n    %s\n", err_plan.c_str());
++        n_fail++;
++    }
++
+     for (size_t i = 0; i < ggml_backend_dev_count(); i++) {
+         ggml_backend_dev_t dev = ggml_backend_dev_get(i);
+         ggml_backend_ptr backend(ggml_backend_dev_init(dev, nullptr));
+@@ -1287,6 +1472,12 @@ int main(void) {
+ 
+         auto tests = ops;
+         const auto type = ggml_backend_dev_type(dev);
++        if (type == GGML_BACKEND_DEVICE_TYPE_GPU || type == GGML_BACKEND_DEVICE_TYPE_IGPU) {
++            tests.push_back(split_case(0,           1, 84));
++            tests.push_back(split_case(8*1024*1024, 2, 82));
++            tests.push_back(split_case(4*1024*1024, 4, 80));
++            tests.push_back(split_case(2*1024*1024, 5, 45)); // one layer per group, the limit leaves 9 slots of each
++        }
+         if ((type == GGML_BACKEND_DEVICE_TYPE_GPU || type == GGML_BACKEND_DEVICE_TYPE_IGPU) &&
+                 ggml_backend_buft_get_max_size(ggml_backend_dev_buffer_type(dev)) == SIZE_MAX && copies_host_experts(dev)) {
+             tests.push_back(borrow_case());
+-- 
+2.55.0.windows.2
+

@@ -1,0 +1,42 @@
+{
+ "tag": "pr31139-qwen4-fit",
+ "exe": "<workdir>\\wt-pr31139\\build\\bin\\llama-server.exe",
+ "args": [
+  "-m",
+  "<models>\\unsloth\\Qwen4-35B-A3B-GGUF\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "-ncmoe",
+  "32",
+  "--fit-target",
+  "2560",
+  "--moe-cache-host-mib",
+  "0",
+  "--moe-cache-fit",
+  "-lm",
+  "none",
+  "-c",
+  "8192",
+  "-np",
+  "1",
+  "-b",
+  "2048",
+  "-ub",
+  "512",
+  "--cache-ram",
+  "0"
+ ],
+ "env": [],
+ "reps": 3,
+ "requests": [],
+ "exit": 1,
+ "wall_s": 5.6,
+ "peak_MiB": {
+  "vram": 0,
+  "shared": 0,
+  "working_set": 0,
+  "commit": 0
+ },
+ "log_lines": [
+  "$ <workdir>\\wt-pr31139\\build\\bin\\llama-server.exe -m <models>\\unsloth\\Qwen4-35B-A3B-GGUF\\Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf -ncmoe 32 --fit-target 2560 --moe-cache-host-mib 0 --moe-cache-fit -lm none -c 8192 -np 1 -b 2048 -ub 512 --cache-ram 0",
+  "error: invalid argument: --moe-cache-host-mib"
+ ]
+}
